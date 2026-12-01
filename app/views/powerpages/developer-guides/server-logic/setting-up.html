@@ -22,6 +22,8 @@
 
 <h2 class="govuk-heading-l" id="site-settings">Turn on server logic</h2>
 
+<p class="govuk-body">Server logic works on sites that use either the standard or the enhanced data model, but the site's portal package must be up to date. To check, in the Power Platform admin center go to <strong>Environments</strong>, then your environment, then <strong>Resources</strong>, <strong>Power Pages sites</strong>, your site and <strong>Site Details</strong>. If a portal package upgrade is available, install it.</p>
+
 <p class="govuk-body">Server logic is controlled by site settings. Add or check these on your website record.</p>
 
 <table class="govuk-table">
@@ -150,6 +152,15 @@
 
 <p class="govuk-body">Store them in environment variables instead. For keys and other secrets, use a secret environment variable backed by Azure Key Vault. Each environment then has its own values, so you don't need to change the script when you deploy it.</p>
 
+<p class="govuk-body">Your site needs permission to read secrets from the key vault. Its app registration in Azure is named after the site with <code>Portals-</code> in front, for example <code>Portals-Apply for funding</code>. In the Azure portal, open the key vault and either:</p>
+
+<ul class="govuk-list govuk-list--bullet">
+  <li>go to <strong>Access control (IAM)</strong> and give the app registration the <strong>Key Vault Secrets User</strong> role</li>
+  <li>go to <strong>Access policies</strong> and give the app registration <strong>Get</strong> permission on secrets, if the key vault uses access policies</li>
+</ul>
+
+<p class="govuk-body">Without this, a site setting that points to a secret environment variable comes back empty. Do it for each environment's key vault.</p>
+
 <p class="govuk-body">Server logic can't read your solution's environment variables directly. <code>Server.EnvironmentVariable.get</code> returns nothing for them. Instead:</p>
 
 <ol class="govuk-list govuk-list--number">
@@ -157,6 +168,8 @@
   <li>Create a site setting for each value, with its source set to <strong>Environment variable</strong>, pointing to your environment variable.</li>
   <li>Read the site setting in your script with <code>Server.SiteSetting.Get</code>.</li>
 </ol>
+
+<p class="govuk-body">Site settings can only take their value from an environment variable on sites that use the <a class="govuk-link" href="https://learn.microsoft.com/en-us/power-pages/admin/enhanced-data-model" target="_blank">enhanced data model (opens in a new tab)</a>.</p>
 
 <pre><code class="language-javascript">async function post() {
   const SERVICE_URL = Server.SiteSetting.Get("VirusScan/Url");
