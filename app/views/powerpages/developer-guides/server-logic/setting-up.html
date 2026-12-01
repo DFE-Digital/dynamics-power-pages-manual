@@ -132,12 +132,8 @@
       <td class="govuk-table__cell">Call another service with <code>GetAsync</code>, <code>PostAsync</code>, <code>PutAsync</code>, <code>PatchAsync</code> or <code>DeleteAsync</code>. These are asynchronous, so use <code>await</code>.</td>
     </tr>
     <tr class="govuk-table__row">
-      <th scope="row" class="govuk-table__header"><code>Server.EnvironmentVariable.get(name)</code></th>
-      <td class="govuk-table__cell">Read an environment variable, such as a service URL or key.</td>
-    </tr>
-    <tr class="govuk-table__row">
       <th scope="row" class="govuk-table__header"><code>Server.SiteSetting.Get(name)</code></th>
-      <td class="govuk-table__cell">Read a site setting.</td>
+      <td class="govuk-table__cell">Read a site setting, including one whose value comes from an environment variable, such as a service URL or key.</td>
     </tr>
     <tr class="govuk-table__row">
       <th scope="row" class="govuk-table__header"><code>Server.Logger</code></th>
@@ -152,12 +148,21 @@
 
 <p class="govuk-body">Don't type URLs, keys or other secrets into a script. Scripts are exported with the rest of the site, so anything in them ends up in solution files, portal downloads and source control.</p>
 
-<p class="govuk-body">Store them in environment variables instead, and read them with <code>Server.EnvironmentVariable.get</code>. For keys and other secrets, use a secret environment variable backed by Azure Key Vault. Each environment then has its own values, so you don't need to change the script when you deploy it.</p>
+<p class="govuk-body">Store them in environment variables instead. For keys and other secrets, use a secret environment variable backed by Azure Key Vault. Each environment then has its own values, so you don't need to change the script when you deploy it.</p>
 
-<pre><code class="language-javascript">const SERVICE_URL = Server.EnvironmentVariable.get("dfe_virusscanurl");
-const SERVICE_KEY = Server.EnvironmentVariable.get("dfe_virusscankey");</code></pre>
+<p class="govuk-body">Server logic can't read your solution's environment variables directly. <code>Server.EnvironmentVariable.get</code> returns nothing for them. Instead:</p>
 
-<p class="govuk-body">Replace <code>dfe_</code> with your solution's publisher prefix.</p>
+<ol class="govuk-list govuk-list--number">
+  <li>In the Power Pages design studio, go to <strong>Set up</strong> and then <strong>Site settings</strong>.</li>
+  <li>Create a site setting for each value, with its source set to <strong>Environment variable</strong>, pointing to your environment variable.</li>
+  <li>Read the site setting in your script with <code>Server.SiteSetting.Get</code>.</li>
+</ol>
+
+<pre><code class="language-javascript">async function post() {
+  const SERVICE_URL = Server.SiteSetting.Get("VirusScan/Url");
+  const SERVICE_KEY = Server.SiteSetting.Get("VirusScan/Key");
+  // ...
+}</code></pre>
 
 <h2 class="govuk-heading-l" id="call-from-page">Call server logic from a page</h2>
 
@@ -241,6 +246,7 @@ const result = JSON.parse(parsed.Body);</code></pre>
 <ul class="govuk-list govuk-list--bullet">
   <li>check the server logic records, their web roles and table permissions are in the solution</li>
   <li>check the <code>ServerLogic/</code> site settings are in the solution, including <code>ServerLogic/MaxMemoryUsageInBytes</code> if you use it, because a setting that's only on the site can be lost</li>
+  <li>check the site settings that point to environment variables are in the solution</li>
   <li>set each environment's values for any environment variables the scripts use</li>
 </ul>
 

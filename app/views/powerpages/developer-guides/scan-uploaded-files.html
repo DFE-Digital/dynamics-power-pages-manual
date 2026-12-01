@@ -96,6 +96,13 @@
 
 <p class="govuk-body">Set a value for each environment. Don't type the address or key into the server logic code: code is exported with your site, so it would end up in solution files and source control.</p>
 
+<p class="govuk-body">Server logic can't read these environment variables directly. In the Power Pages design studio, go to <strong>Set up</strong> and then <strong>Site settings</strong>, and create 2 site settings with their source set to <strong>Environment variable</strong>:</p>
+
+<ul class="govuk-list govuk-list--bullet">
+  <li><code>VirusScan/Url</code>, pointing to <code>dfe_virusscanurl</code></li>
+  <li><code>VirusScan/Key</code>, pointing to <code>dfe_virusscankey</code></li>
+</ul>
+
 <h3 class="govuk-heading-m" id="server-logic-record">Server logic record</h3>
 
 <ul class="govuk-list govuk-list--bullet">
@@ -107,11 +114,11 @@
 
 <h3 class="govuk-heading-m" id="server-logic-code">Server logic code</h3>
 
-<pre><code class="language-javascript">const VIRUS_SCAN_URL = Server.EnvironmentVariable.get("dfe_virusscanurl");
-const VIRUS_SCAN_KEY = Server.EnvironmentVariable.get("dfe_virusscankey");
-
-async function post() {
+<pre><code class="language-javascript">async function post() {
   try {
+    const VIRUS_SCAN_URL = Server.SiteSetting.Get("VirusScan/Url");
+    const VIRUS_SCAN_KEY = Server.SiteSetting.Get("VirusScan/Key");
+
     // Forwarded as it is, without parsing, to keep memory use down for large files.
     // The scanning service checks the body.
     const raw = Server.Context.Body || "";
@@ -255,10 +262,11 @@ $("#submit-btn").on("click", async function (e) {
 <ul class="govuk-list govuk-list--bullet">
   <li>calls <code>JSON.parse(Server.Context.Body)</code> and then <code>JSON.stringify</code> before <code>PostAsync</code></li>
   <li>has the scanning service's address or key typed into the code</li>
+  <li>reads the address or key with <code>Server.EnvironmentVariable.get</code>, which returns nothing for environment variables in your solution</li>
   <li>parses <code>parsed.Body</code> before checking <code>IsSuccessStatusCode</code></li>
 </ul>
 
-<p class="govuk-body">If a key has been typed into the code, ask for a new one when you move it to an environment variable, because the old one will be in your solution files and source control.</p>
+<p class="govuk-body">If a key has been typed into the code, ask for a new one when you move it to an environment variable and site setting, because the old one will be in your solution files and source control.</p>
 
 <h2 class="govuk-heading-l" id="contract">Request and response</h2>
 
